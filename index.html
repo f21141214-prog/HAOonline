@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF7F9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="HAOonline" />
+  <title>HAOonline</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <style>
+    :root {
+      --bg: #FFF7F9;
+      --card: #FFFFFF;
+      --ink: #2D3B35;
+      --muted: #788580;
+      --soft-ink: #9AA5A0;
+      --pink: #E587A3;
+      --pink-deep: #B8506F;
+      --pink-bg: #FDEBF0;
+      --pink-soft: #FFF9FB;
+      --pink-border: #F2D9E0;
+      --green: #52A87E;
+      --green-deep: #2B6E4F;
+      --green-bg: #EAF6F0;
+      --green-soft: #F5FBF8;
+      --green-border: #D4EADF;
+      --shadow: 0 2px 10px rgba(214, 130, 155, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea { font-family: inherit; }
+
+    .wrap {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .wrap { padding: 20px 20px 36px; gap: 14px; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--pink-border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+    }
+    .card-green { border-color: var(--green-border); }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--pink); flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .badge-pink {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--pink-bg);
+      color: var(--pink-deep);
+      border: 1px solid #F5D2DC;
+      white-space: nowrap;
+    }
+    .badge-green {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green-deep);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--pink-border);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .pill-btn:hover { border-color: var(--pink); color: var(--pink-deep); }
+    .pill-btn.green-hover:hover { border-color: var(--green); color: var(--green-deep); }
+    .pill-btn.sync-on { background: var(--green-bg); border-color: #B7E0CC; color: var(--green-deep); }
+    .pill-btn.sync-warn { background: var(--pink-bg); border-color: var(--pink); color: var(--pink-deep); }
+    .sync-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--soft-ink); flex-shrink: 0;
+    }
+    .sync-dot.ok { background: var(--green); }
+    .sync-dot.busy { background: var(--pink); animation: pulse 0.9s infinite; }
+    .sync-dot.err { background: #C94F6D; }
+
+    /* Milestones */
+    .scroll-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+    .scroll-row::-webkit-scrollbar { display: none; }
+    .ms-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--pink-border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ms-pill .t { color: var(--muted); }
+    .ms-pill .d { color: var(--pink-deep); font-weight: 600; }
+    .add-dashed {
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px dashed #E5B8C6;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .add-dashed:hover { color: var(--pink-deep); border-color: var(--pink); }
+
+    /* Summary bar */
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+    }
+    .prog-box { flex: 1; min-width: 180px; }
+    .prog-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .prog-track {
+      height: 8px;
+      width: 100%;
+      border-radius: 999px;
+      background: #FBEAEF;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--green);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .metrics {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .metric { text-align: center; }
+    .metric .num { font-size: 17px; font-weight: 700; line-height: 1.15; }
+    .metric .lbl { font-size: 12px; color: var(--muted); }
+    .divider-v { width: 1px; height: 24px; background: var(--pink-border); }
+
+    /* Calendar card */
+    .cal-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cal-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .cal-title-wrap h2 { margin: 0; font-size: 14px; font-weight: 600; }
+    .cal-info { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cal-controls { display: flex; align-items: center; gap: 8px; }
+    .seg {
+      display: inline-flex;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 999px;
+      background: #FFF2F6;
+      border: 1px solid #F5DCE3;
+    }
+    .seg button {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg button.active {
+      background: #fff;
+      color: var(--pink-deep);
+      box-shadow: 0 1px 3px rgba(214, 130, 155, 0.16);
+    }
+    .nav-btn {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      border: 1px solid var(--pink-border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .nav-btn:hover { border-color: var(--pink); color: var(--pink-deep); }
+
+    .ov-scroll { overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .ov-scroll::-webkit-scrollbar { display: none; }
+    .ov-inner { min-width: 360px; display: flex; gap: 6px; align-items: stretch; }
+    .ov-weekdays {
+      display: grid;
+      grid-template-rows: repeat(7, 1fr);
+      gap: 4px;
+      padding-top: 20px;
+      font-size: 12px;
+      color: var(--soft-ink);
+      line-height: 1;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .ov-main { flex: 1; min-width: 0; }
+    .ov-months {
+      display: grid;
+      gap: 4px;
+      height: 16px;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: #8C9691;
+      align-items: center;
+    }
+    .ov-grid {
+      display: grid;
+      grid-auto-flow: column;
+      grid-template-rows: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .day-cell {
+      position: relative;
+      border: 1px solid #EED9E0;
+      background: var(--bg);
+      overflow: hidden;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .day-cell:hover { transform: scale(1.06); }
+    .day-cell.sq { aspect-ratio: 1 / 1; width: 100%; min-width: 20px; border-radius: 6px; }
+    .day-cell.future { background: #FFFBFD; border-color: #F6E6EB; opacity: 0.62; }
+    .day-cell.today { border-color: #E89EB4; }
+    .day-cell.selected { border-color: var(--pink) !important; box-shadow: 0 0 0 2px var(--pink); z-index: 1; }
+    .day-fill {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      transition: height 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease;
+    }
+    .today-dot {
+      position: absolute;
+      top: 2px; right: 2px;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--pink);
+    }
+
+    .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .month-hd { text-align: center; font-size: 12px; color: #8C9691; padding-bottom: 2px; }
+    .month-cell {
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+    }
+    .week-cell {
+      height: 82px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 2px;
+    }
+    .cell-fg { position: relative; z-index: 1; }
+
+    .cal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #8C9691;
+    }
+    .legend { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .lg-box {
+      width: 13px; height: 13px; border-radius: 4px;
+      background: var(--bg); border: 1px solid #EED9E0;
+      position: relative; overflow: hidden; display: inline-block;
+    }
+    .lg-box span { position: absolute; bottom: 0; left: 0; right: 0; }
+
+    /* Habits row */
+    .habits-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .habits-label { font-size: 12px; font-weight: 500; color: var(--muted); flex-shrink: 0; }
+    .habits-list { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
+    .habit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--pink-soft);
+      border: 1px solid var(--pink-border);
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+    .habit-btn:hover { border-color: var(--pink); background: var(--pink-bg); }
+    .habit-btn.featured {
+      background: var(--pink-bg);
+      border-color: #E89EB4;
+      color: #A84361;
+      font-weight: 600;
+    }
+    .habit-btn.done {
+      background: var(--green-bg);
+      border-color: #6CB893;
+      color: var(--green-deep);
+      font-weight: 600;
+    }
+    .circle-add {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px dashed #E5B8C6;
+      color: var(--pink-deep);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 15px;
+    }
+    .circle-add:hover { background: var(--pink-bg); }
+
+    /* Main 2 columns */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (min-width: 720px) {
+      .main-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+    }
+    .stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .panel-head h2 { margin: 0; font-size: 14px; font-weight: 600; }
+
+    .form-row { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+    .input {
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: var(--pink-soft);
+      border: 1px solid var(--pink-border);
+      color: var(--ink);
+      outline: none;
+    }
+    .input:focus { border-color: var(--pink); }
+    .input-green { background: var(--green-soft); border-color: var(--green-border); }
+    .input-green:focus { border-color: var(--green); }
+    .chk-chip {
+      font-size: 12px;
+      padding: 7px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--pink-border);
+      background: var(--pink-soft);
+      color: #6B7872;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-pink {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: none;
+      background: var(--pink);
+      color: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-pink:hover { background: #D97291; }
+    .btn-green {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: none;
+      background: var(--green);
+      color: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .btn-green:hover { background: #43916B; }
+    .btn-soft {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--pink-border);
+      background: var(--pink-bg);
+      color: var(--pink-deep);
+      cursor: pointer;
+    }
+
+    .list { display: flex; flex-direction: column; gap: 6px; }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid #F4DFE6;
+      background: var(--pink-soft);
+      transition: all 0.14s ease;
+    }
+    .row.done-row { background: var(--green-soft); border-color: #D9EDE3; }
+    .row.log-row { background: var(--green-soft); border-color: #DCEFE5; }
+    .row-text { flex: 1; min-width: 0; word-break: break-word; font-size: 14px; }
+    .row-text.strike { text-decoration: line-through; color: #8D9C95; }
+    .chk-box {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid #D9BCC5;
+      background: #fff;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 0;
+      transition: all 0.15s ease;
+    }
+    .chk-box.sq { border-radius: 6px; width: 18px; height: 18px; }
+    .chk-box.checked { background: var(--green); border-color: var(--green); }
+    .del-x {
+      border: none; background: transparent;
+      color: #B0B8B4; cursor: pointer;
+      font-size: 16px; line-height: 1;
+      padding: 0 3px; flex-shrink: 0;
+      opacity: 0.7;
+    }
+    .del-x:hover { color: #C94F6D; opacity: 1; }
+    .empty {
+      font-size: 12px;
+      color: #8D9C95;
+      text-align: center;
+      padding: 18px 10px;
+      border-radius: 12px;
+      border: 1px dashed var(--green-border);
+    }
+    .empty-plain { font-size: 12px; color: var(--soft-ink); text-align: center; padding: 14px 10px; }
+
+    /* Mood + Note */
+    .mood-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .moods { display: flex; gap: 4px; }
+    .mood-btn {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      border: 1px solid transparent;
+      background: var(--pink-soft);
+      font-size: 17px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .mood-btn.active { background: var(--pink-bg); border-color: var(--pink); transform: scale(1.06); }
+    textarea.note-box {
+      width: 100%;
+      font-size: 14px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--pink-border);
+      background: var(--pink-soft);
+      color: var(--ink);
+      resize: none;
+      outline: none;
+    }
+    textarea.note-box:focus { border-color: var(--pink); }
+
+    /* Toast */
+    .toast-area {
+      position: fixed;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      pointer-events: none;
+      max-width: 92vw;
+    }
+    .toast {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--pink);
+      box-shadow: 0 4px 14px rgba(214, 130, 155, 0.22);
+      font-size: 12px;
+      color: var(--ink);
+      animation: slideUp 0.2s ease-out both;
+    }
+    .toast-act {
+      border: none;
+      background: var(--green);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(45, 59, 53, 0.36);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 380px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #fff;
+      border: 1px solid var(--pink-border);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(45, 59, 53, 0.16);
+      padding: 16px;
+      animation: popIn 0.2s ease-out both;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #F5E1E7;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+    .modal-close {
+      font-size: 12px;
+      border: none;
+      background: var(--pink-bg);
+      color: var(--pink-deep);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .auth-msg {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+    .auth-msg.ok { background: var(--green-bg); color: var(--green-deep); }
+    .auth-msg.err { background: var(--pink-bg); color: #9E3D5A; }
+
+    @keyframes popIn { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes pressBounce { 0% { transform: scale(1); } 45% { transform: scale(0.92); } 100% { transform: scale(1); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .anim-press { animation: pressBounce 0.22s ease-out; }
+    .anim-pop { animation: popIn 0.18s ease-out both; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>HAOonline</h1>
+        <span id="todayBadge" class="badge-pink tabular"></span>
+      </div>
+      <div class="header-actions">
+        <button id="btnSync" class="pill-btn green-hover" title="云端同步">
+          <span id="syncDot" class="sync-dot"></span>
+          <span id="syncLabel">登录同步</span>
+        </button>
+        <button id="btnJumpToday" class="pill-btn">今天</button>
+        <button id="btnOpenSettings" class="pill-btn">设置</button>
+      </div>
+    </header>
+
+    <!-- Milestones -->
+    <div class="scroll-row">
+      <div id="milestoneStrip" style="display:flex;gap:6px;align-items:center;"></div>
+      <button id="btnManageMilestones" class="add-dashed">+ 节点</button>
+    </div>
+
+    <!-- Summary -->
+    <section class="card summary">
+      <div class="prog-box">
+        <div class="prog-top">
+          <span id="statusLabel" style="font-weight:600;"></span>
+          <span id="statTodoRatio" class="tabular" style="color:var(--green-deep);font-weight:600;">0/0</span>
+        </div>
+        <div class="prog-track">
+          <div id="statTodoBar" class="prog-fill" style="width:0%;"></div>
+        </div>
+      </div>
+      <div class="metrics">
+        <div class="metric">
+          <div id="statDoneCount" class="num tabular" style="color:var(--pink-deep);">0</div>
+          <div class="lbl">已做</div>
+        </div>
+        <div class="divider-v"></div>
+        <div class="metric">
+          <div id="statStreak" class="num tabular" style="color:var(--green-deep);">0</div>
+          <div class="lbl">连签</div>
+        </div>
+        <div class="divider-v"></div>
+        <div class="metric">
+          <div id="statWeekDays" class="num tabular">0/7</div>
+          <div class="lbl">本周</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Calendar Overview -->
+    <section class="card">
+      <div class="cal-head">
+        <div class="cal-title-wrap">
+          <h2>日历全览</h2>
+          <span id="calHoverInfo" class="cal-info tabular"></span>
+        </div>
+        <div class="cal-controls">
+          <div class="seg">
+            <button data-calmode="overview" class="cal-mode-btn">全览</button>
+            <button data-calmode="month" class="cal-mode-btn">本月</button>
+            <button data-calmode="week" class="cal-mode-btn">本周</button>
+          </div>
+          <button id="calPrevBtn" class="nav-btn">‹</button>
+          <button id="calNextBtn" class="nav-btn">›</button>
+        </div>
+      </div>
+      <div id="calendarView"></div>
+      <div class="cal-foot">
+        <span id="calRangeLabel" class="tabular"></span>
+        <div class="legend">
+          <span>少</span>
+          <span class="lg-box"></span>
+          <span class="lg-box"><span style="height:30%;background:#BEE8D3;"></span></span>
+          <span class="lg-box"><span style="height:55%;background:#7ECEA6;"></span></span>
+          <span class="lg-box"><span style="height:80%;background:#4FA97E;"></span></span>
+          <span class="lg-box" style="background:#328B60;border-color:#328B60;"></span>
+          <span>满</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Habits -->
+    <section class="card habits-bar">
+      <span class="habits-label">一键记</span>
+      <div id="habitButtons" class="habits-list"></div>
+      <button id="btnManageHabits" class="circle-add" title="自定义快捷按钮">+</button>
+    </section>
+
+    <!-- Main Workspace -->
+    <main class="main-grid">
+      <!-- Left: Todos / Memos -->
+      <section class="card">
+        <div class="panel-head">
+          <div class="seg">
+            <button id="tabTodos">待办</button>
+            <button id="tabMemos">备忘</button>
+          </div>
+          <label id="syncToggleWrap" style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none;">
+            <input id="chkAutoSync" type="checkbox" style="accent-color:#52A87E;" />
+            <span>同步到记录</span>
+          </label>
+        </div>
+
+        <div id="todosPanel">
+          <form id="todoForm" class="form-row">
+            <input id="todoInput" class="input" type="text" placeholder="新增待办…" />
+            <label class="chk-chip" title="设为每日重复">
+              <input id="todoRecurring" type="checkbox" style="accent-color:#E587A3;" />
+              <span>每日</span>
+            </label>
+            <button type="submit" class="btn-pink">加</button>
+          </form>
+          <div id="todoList" class="list"></div>
+        </div>
+
+        <div id="memosPanel" class="hidden">
+          <form id="memoForm" class="form-row">
+            <input id="memoInput" class="input" type="text" placeholder="随手记一条备忘…" />
+            <button type="submit" class="btn-green">存</button>
+          </form>
+          <div id="memoList" class="list"></div>
+        </div>
+      </section>
+
+      <!-- Right: Log + Mood & Note -->
+      <section class="stack">
+        <div class="card card-green">
+          <div class="panel-head">
+            <h2 id="doneHeading">今日记录</h2>
+            <span id="doneBadge" class="badge-green tabular">0</span>
+          </div>
+          <form id="logForm" class="form-row">
+            <input id="logInput" class="input input-green" type="text" placeholder="记一件刚做完的事…" />
+            <button type="submit" class="btn-green">记</button>
+          </form>
+          <div id="doneList" class="list"></div>
+        </div>
+
+        <div class="card">
+          <div class="mood-row">
+            <div id="moodPicker" class="moods"></div>
+            <span id="noteSavedHint" style="font-size:12px;color:var(--green-deep);"></span>
+          </div>
+          <textarea id="diaryNote" class="note-box" rows="2" placeholder="一句话小结…"></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toastArea" class="toast-area"></div>
+
+  <div id="modalBackdrop" class="backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle"></h3>
+        <button id="modalClose" class="modal-close">关闭</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // ---- Supabase Project Config (Publishable Key — safe for frontend with strict RLS) ----
+      const SUPABASE_URL = 'https://obuoshrmzvbueicsidqh.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_R9aCm9aJTrVmx_N3kakF8g_eaRKSf6B';
+
+      const STORAGE_KEY = 'haoonline_state_v1';
+      const SESSION_KEY = 'haoonline_session_v1';
+      const META_KEY = 'haoonline_sync_meta_v1';
+
+      // ---- Date helpers ----
+      function toDateStr(d) {
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function parseDateStr(str) {
+        const p = str.split('-').map(Number);
+        return new Date(p[0], p[1] - 1, p[2]);
+      }
+      function addDays(str, delta) {
+        const d = parseDateStr(str);
+        d.setDate(d.getDate() + delta);
+        return toDateStr(d);
+      }
+      function diffDays(fromStr, toStr) {
+        return Math.round((parseDateStr(toStr).getTime() - parseDateStr(fromStr).getTime()) / 86400000);
+      }
+      function nowTimeStr() {
+        const now = new Date();
+        return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      }
+      function getWeekMonday(str) {
+        const d = parseDateStr(str);
+        const day = d.getDay();
+        d.setDate(d.getDate() + (day === 0 ? -6 : 1 - day));
+        return toDateStr(d);
+      }
+      function formatShort(str) {
+        const d = parseDateStr(str);
+        return (d.getMonth() + 1) + '/' + d.getDate();
+      }
+      function weekChar(str) {
+        return ['日', '一', '二', '三', '四', '五', '六'][parseDateStr(str).getDay()];
+      }
+      function uid(p) {
+        return p + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      const TODAY = toDateStr(new Date());
+      const MOODS = [
+        { id: 'happy', emoji: '😄' },
+        { id: 'calm', emoji: '😌' },
+        { id: 'focused', emoji: '🔥' },
+        { id: 'tired', emoji: '🥱' },
+        { id: 'chill', emoji: '🫧' }
+      ];
+
+      function createDefaultState() {
+        return {
+          autoSync: true,
+          habits: [
+            { id: 'h_read', label: '读书', emoji: '📖' },
+            { id: 'h_drive', label: '驾照', emoji: '🚗' },
+            { id: 'h_cv', label: '简历', emoji: '📄' },
+            { id: 'h_ai', label: 'AI', emoji: '🤖' },
+            { id: 'h_es', label: '西语', emoji: '🇪🇸' },
+            { id: 'h_sport', label: '运动', emoji: '🏃' }
+          ],
+          recurringTodos: [
+            { id: 'r_read', title: '读书 15 分钟', createdDate: TODAY },
+            { id: 'r_drive', title: '刷 20 道科一', createdDate: TODAY },
+            { id: 'r_note', title: '写一句小结', createdDate: TODAY }
+          ],
+          recurringDoneByDate: {},
+          oneOffTodos: [
+            { id: 't_school', title: '搜两家口岸 C2 驾校', date: TODAY, done: false },
+            { id: 't_pack', title: '列 1/4 出发行李', date: TODAY, done: false }
+          ],
+          memos: [
+            { id: 'm_1', text: '2月下旬开始投暑期实习', done: false },
+            { id: 'm_2', text: '周末用 Coze 搭个 AI 小 Demo', done: false },
+            { id: 'm_3', text: '亚庇 & 巴厘岛安排在春学期', done: false }
+          ],
+          logsByDate: {},
+          notesByDate: {},
+          moodByDate: {},
+          milestones: [
+            { id: 'ms_trip', title: '出发', date: '2027-01-04', emoji: '✈️' },
+            { id: 'ms_term', title: '开学', date: '2027-01-14', emoji: '🎓' },
+            { id: 'ms_intern', title: '投实习', date: '2027-02-22', emoji: '💼' },
+            { id: 'ms_grad', title: '领证', date: '2027-10-15', emoji: '🎉' }
+          ]
+        };
+      }
+
+      // ---- Local storage ----
+      function readJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) { return fallback; }
+      }
+      function writeJson(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      let state = Object.assign(createDefaultState(), readJson(STORAGE_KEY, {}));
+      let session = readJson(SESSION_KEY, null);
+      let syncMeta = readJson(META_KEY, { dirty: false, lastUpdated: null });
+      let selectedDate = TODAY;
+      let activeTab = 'todos';
+      let calMode = 'overview';
+      let calAnchorDate = TODAY;
+      let noteTimer = null;
+      let pushTimer = null;
+      let syncStatus = session ? 'idle' : 'logged_out'; // 'logged_out' | 'idle' | 'syncing' | 'synced' | 'offline' | 'error'
+
+      // ---- Supabase REST helpers (apikey = sb_publishable, Authorization = user JWT only) ----
+      function baseHeaders(token) {
+        const h = {
+          'apikey': SUPABASE_KEY,
+          'Content-Type': 'application/json'
+        };
+        if (token) h['Authorization'] = 'Bearer ' + token;
+        return h;
+      }
+
+      function saveSession(data) {
+        if (!data || !data.access_token) {
+          session = null;
+          try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+          return;
+        }
+        const expiresIn = Number(data.expires_in || 3600);
+        session = {
+          access_token: data.access_token,
+          refresh_token: data.refresh_token,
+          expires_at: Math.floor(Date.now() / 1000) + expiresIn - 30,
+          user: data.user || (session && session.user) || null
+        };
+        writeJson(SESSION_KEY, session);
+      }
+
+      async function refreshSessionIfNeeded(force) {
+        if (!session || !session.refresh_token) return null;
+        const now = Math.floor(Date.now() / 1000);
+        if (!force && session.expires_at && session.expires_at > now) return session.access_token;
+        try {
+          const res = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+            method: 'POST',
+            headers: baseHeaders(null),
+            body: JSON.stringify({ refresh_token: session.refresh_token })
+          });
+          if (!res.ok) {
+            if (res.status === 400 || res.status === 401) saveSession(null);
+            return null;
+          }
+          const data = await res.json();
+          saveSession(data);
+          return session.access_token;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      async function authSignUp(email, password) {
+        const res = await fetch(SUPABASE_URL + '/auth/v1/signup', {
+          method: 'POST',
+          headers: baseHeaders(null),
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.msg || data.error_description || data.message || '注册失败');
+        return data;
+      }
+
+      async function authSignIn(email, password) {
+        const res = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+          method: 'POST',
+          headers: baseHeaders(null),
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.msg || data.error_description || data.message || '邮箱或密码不对');
+        saveSession(data);
+        return data;
+      }
+
+      async function authSignOut() {
+        const tok = session && session.access_token;
+        if (tok) {
+          fetch(SUPABASE_URL + '/auth/v1/logout', {
+            method: 'POST',
+            headers: baseHeaders(tok)
+          }).catch(() => {});
+        }
+        saveSession(null);
+        syncMeta = { dirty: false, lastUpdated: null };
+        writeJson(META_KEY, syncMeta);
+        syncStatus = 'logged_out';
+        renderSyncChip();
+      }
+
+      async function cloudFetch(path, options, retried) {
+        const tok = await refreshSessionIfNeeded(false);
+        if (!tok) return { ok: false, status: 401, data: null };
+        const res = await fetch(SUPABASE_URL + path, Object.assign({}, options, {
+          headers: Object.assign(baseHeaders(tok), (options && options.headers) || {})
+        }));
+        if (res.status === 401 && !retried) {
+          const newTok = await refreshSessionIfNeeded(true);
+          if (!newTok) return { ok: false, status: 401, data: null };
+          return cloudFetch(path, options, true);
+        }
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) {}
+        return { ok: res.ok, status: res.status, data };
+      }
+
+      function renderSyncChip() {
+        const btn = document.getElementById('btnSync');
+        const dot = document.getElementById('syncDot');
+        const lbl = document.getElementById('syncLabel');
+        btn.classList.remove('sync-on', 'sync-warn');
+        dot.classList.remove('ok', 'busy', 'err');
+
+        if (!session) {
+          lbl.textContent = '登录同步';
+          return;
+        }
+        if (syncStatus === 'syncing') {
+          dot.classList.add('busy');
+          lbl.textContent = '同步中';
+        } else if (syncStatus === 'offline' || syncMeta.dirty) {
+          btn.classList.add('sync-warn');
+          dot.classList.add('err');
+          lbl.textContent = '待同步';
+        } else if (syncStatus === 'error') {
+          btn.classList.add('sync-warn');
+          dot.classList.add('err');
+          lbl.textContent = '同步重试';
+        } else {
+          btn.classList.add('sync-on');
+          dot.classList.add('ok');
+          lbl.textContent = '已同步';
+        }
+      }
+
+      async function pushCloud() {
+        if (!session || !session.user) return false;
+        syncStatus = 'syncing';
+        renderSyncChip();
+        try {
+          const res = await cloudFetch('/rest/v1/app_states', {
+            method: 'POST',
+            headers: { 'Prefer': 'resolution=merge-duplicates,return=representation' },
+            body: JSON.stringify({
+              user_id: session.user.id,
+              data: state
+            })
+          });
+          if (!res.ok) {
+            if (res.status === 401 && !session) syncStatus = 'logged_out';
+            else syncStatus = 'error';
+            renderSyncChip();
+            return false;
+          }
+          const updatedAt = Array.isArray(res.data) && res.data[0] ? res.data[0].updated_at : new Date().toISOString();
+          syncMeta = { dirty: false, lastUpdated: updatedAt };
+          writeJson(META_KEY, syncMeta);
+          syncStatus = 'synced';
+          renderSyncChip();
+          return true;
+        } catch (e) {
+          syncStatus = 'offline';
+          renderSyncChip();
+          return false;
+        }
+      }
+
+      async function pullCloud(isInitialLogin) {
+        if (!session || !session.user) return;
+        if (syncMeta.dirty && !isInitialLogin) {
+          await pushCloud();
+          return;
+        }
+        syncStatus = 'syncing';
+        renderSyncChip();
+        try {
+          const uidQ = encodeURIComponent(session.user.id);
+          const res = await cloudFetch('/rest/v1/app_states?select=data,updated_at&user_id=eq.' + uidQ, {
+            method: 'GET'
+          });
+          if (!res.ok) {
+            syncStatus = session ? 'error' : 'logged_out';
+            renderSyncChip();
+            return;
+          }
+          const rows = Array.isArray(res.data) ? res.data : [];
+          if (rows.length === 0) {
+            // First time on cloud: upload current local state
+            await pushCloud();
+            return;
+          }
+          const remote = rows[0];
+          if (remote.data && typeof remote.data === 'object' && Object.keys(remote.data).length > 0) {
+            if (isInitialLogin || !syncMeta.lastUpdated || remote.updated_at !== syncMeta.lastUpdated) {
+              state = Object.assign(createDefaultState(), remote.data);
+              writeJson(STORAGE_KEY, state);
+              syncMeta = { dirty: false, lastUpdated: remote.updated_at };
+              writeJson(META_KEY, syncMeta);
+              renderAll();
+            }
+          }
+          syncStatus = 'synced';
+          renderSyncChip();
+        } catch (e) {
+          syncStatus = 'offline';
+          renderSyncChip();
+        }
+      }
+
+      function saveState() {
+        writeJson(STORAGE_KEY, state);
+        if (!session) return;
+        syncMeta.dirty = true;
+        writeJson(META_KEY, syncMeta);
+        renderSyncChip();
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(() => { pushCloud(); }, 450);
+      }
+
+      // ---- Toast & Modal ----
+      function showToast(msg, actionLabel, onAction) {
+        const area = document.getElementById('toastArea');
+        const el = document.createElement('div');
+        el.className = 'toast';
+        const span = document.createElement('span');
+        span.textContent = msg;
+        el.appendChild(span);
+        if (actionLabel && onAction) {
+          const b = document.createElement('button');
+          b.className = 'toast-act';
+          b.textContent = actionLabel;
+          b.addEventListener('click', () => { onAction(); el.remove(); });
+          el.appendChild(b);
+        }
+        area.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.remove(); }, actionLabel ? 3600 : 2100);
+      }
+
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      function openModal(title, fn) {
+        document.getElementById('modalTitle').textContent = title;
+        const body = document.getElementById('modalBody');
+        body.innerHTML = '';
+        fn(body);
+        modalBackdrop.classList.remove('hidden');
+      }
+      function closeModal() { modalBackdrop.classList.add('hidden'); }
+      document.getElementById('modalClose').addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) closeModal(); });
+
+      // ---- Auth Modal ----
+      function openAuthModal() {
+        let mode = 'login';
+        openModal('云端同步账号', (body) => {
+          function draw() {
+            if (session && session.user) {
+              body.innerHTML =
+                '<div style="font-size:13px;color:var(--ink);margin-bottom:10px;">' +
+                  '已登录：<strong>' + esc(session.user.email || '') + '</strong>' +
+                '</div>' +
+                '<div style="font-size:12px;color:var(--muted);margin-bottom:12px;">' +
+                  (syncMeta.lastUpdated ? '最近同步：' + esc(new Date(syncMeta.lastUpdated).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })) : '等待首次同步') +
+                '</div>' +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                  '<button id="btnManualPull" class="btn-green" style="border-radius:999px;">立即同步</button>' +
+                  '<button id="btnLogout" class="btn-soft">退出登录</button>' +
+                '</div>';
+              body.querySelector('#btnManualPull').addEventListener('click', async () => {
+                if (syncMeta.dirty) await pushCloud();
+                else await pullCloud(false);
+                showToast('已同步最新记录');
+                draw();
+              });
+              body.querySelector('#btnLogout').addEventListener('click', async () => {
+                await authSignOut();
+                closeModal();
+                showToast('已退出登录');
+              });
+              return;
+            }
+
+            body.innerHTML =
+              '<div class="seg" style="margin-bottom:12px;">' +
+                '<button id="mLogin" class="' + (mode === 'login' ? 'active' : '') + '">登录</button>' +
+                '<button id="mSignup" class="' + (mode === 'signup' ? 'active' : '') + '">注册</button>' +
+              '</div>' +
+              '<form id="authForm" style="display:flex;flex-direction:column;gap:8px;">' +
+                '<input id="aEmail" class="input" type="email" required placeholder="邮箱" autocomplete="email" />' +
+                '<input id="aPass" class="input" type="password" required minlength="6" placeholder="密码（至少6位）" autocomplete="' + (mode === 'login' ? 'current-password' : 'new-password') + '" />' +
+                '<button type="submit" class="btn-green" style="width:100%;padding:10px;border-radius:12px;">' + (mode === 'login' ? '登录并同步' : '注册账号') + '</button>' +
+              '</form>' +
+              '<div id="authMsg"></div>' +
+              '<div style="font-size:12px;color:var(--soft-ink);margin-top:10px;">仅你自己登录后可读写，手机和电脑登录同一邮箱即可同步。</div>';
+
+            body.querySelector('#mLogin').addEventListener('click', () => { mode = 'login'; draw(); });
+            body.querySelector('#mSignup').addEventListener('click', () => { mode = 'signup'; draw(); });
+            body.querySelector('#authForm').addEventListener('submit', async (e) => {
+              e.preventDefault();
+              const email = body.querySelector('#aEmail').value.trim();
+              const pass = body.querySelector('#aPass').value;
+              const msgEl = body.querySelector('#authMsg');
+              msgEl.innerHTML = '<div class="auth-msg ok">处理中…</div>';
+              try {
+                if (mode === 'login') {
+                  await authSignIn(email, pass);
+                  await pullCloud(true);
+                  closeModal();
+                  showToast('已连接云端 ✓');
+                } else {
+                  const res = await authSignUp(email, pass);
+                  if (res && res.access_token) {
+                    saveSession(res);
+                    await pullCloud(true);
+                    closeModal();
+                    showToast('注册成功，已同步 ✓');
+                  } else {
+                    msgEl.innerHTML = '<div class="auth-msg ok">注册成功！请去邮箱点确认链接，再切回「登录」。</div>';
+                  }
+                }
+              } catch (err) {
+                msgEl.innerHTML = '<div class="auth-msg err">' + esc(err.message || '操作失败') + '</div>';
+              }
+            });
+          }
+          draw();
+        });
+      }
+
+      // ---- Domain helpers ----
+      function getLogs(d) { return Array.isArray(state.logsByDate[d]) ? state.logsByDate[d] : []; }
+      function ensureLogs(d) { if (!Array.isArray(state.logsByDate[d])) state.logsByDate[d] = []; return state.logsByDate[d]; }
+      function getRecDoneSet(d) { return new Set(Array.isArray(state.recurringDoneByDate[d]) ? state.recurringDoneByDate[d] : []); }
+      function setRecDone(d, id, v) {
+        const s = getRecDoneSet(d);
+        if (v) s.add(id); else s.delete(id);
+        state.recurringDoneByDate[d] = Array.from(s);
+      }
+      function getOneOffs(d) {
+        return state.oneOffTodos.filter(t => t.date === d || (d === TODAY && t.date < TODAY && !t.done));
+      }
+      function dayCount(d) {
+        const logs = getLogs(d).length;
+        const rec = getRecDoneSet(d).size;
+        const oneDone = state.oneOffTodos.filter(t => t.date === d && t.done).length;
+        return Math.max(logs, rec + oneDone);
+      }
+      function hasReflection(d) {
+        return (state.notesByDate[d] || '').trim().length > 0 || Boolean(state.moodByDate[d]);
+      }
+      function dayScore(d) {
+        return dayCount(d) > 0 || hasReflection(d) ? 1 : 0;
+      }
+      function getFillMeta(d) {
+        const c = dayCount(d);
+        const refl = hasReflection(d);
+        if (c >= 5) return { pct: 100, color: '#328B60', count: c, textOnFull: true };
+        if (c === 4) return { pct: 82, color: '#45A375', count: c, textOnFull: false };
+        if (c === 3) return { pct: 64, color: '#5DBB8D', count: c, textOnFull: false };
+        if (c === 2) return { pct: 46, color: '#8AD5B0', count: c, textOnFull: false };
+        if (c === 1) return { pct: 28, color: '#BCE8D2', count: c, textOnFull: false };
+        if (refl) return { pct: 18, color: '#F5B8CB', count: 0, textOnFull: false };
+        return { pct: 0, color: 'transparent', count: 0, textOnFull: false };
+      }
+      function computeStreak() {
+        let s = 0, cur = dayScore(TODAY) > 0 ? TODAY : addDays(TODAY, -1);
+        for (let i = 0; i < 365; i++) {
+          if (dayScore(cur) > 0) { s++; cur = addDays(cur, -1); } else break;
+        }
+        return s;
+      }
+      function computeWeekLit() {
+        const mon = getWeekMonday(selectedDate);
+        let lit = 0;
+        for (let i = 0; i < 7; i++) if (dayScore(addDays(mon, i)) > 0) lit++;
+        return lit;
+      }
+      function addLog(d, label, opts) {
+        ensureLogs(d).unshift({
+          id: uid('log'),
+          time: nowTimeStr(),
+          label,
+          emoji: (opts && opts.emoji) || '•',
+          source: (opts && opts.source) || 'manual',
+          refId: (opts && opts.refId) || null
+        });
+        saveState();
+      }
+      function removeSyncedLog(d, refId) {
+        if (!state.logsByDate[d]) return;
+        state.logsByDate[d] = state.logsByDate[d].filter(e => !(e.source === 'todo' && e.refId === refId));
+      }
+
+      // ---- Renders ----
+      function updateHoverInfo(d) {
+        const c = dayCount(d);
+        const refl = hasReflection(d) ? ' · 有小结' : '';
+        document.getElementById('calHoverInfo').textContent =
+          formatShort(d) + ' 周' + weekChar(d) + ' · ' + (c > 0 ? c + ' 件' : '未记录') + refl;
+      }
+
+      function renderSummary() {
+        document.getElementById('todayBadge').textContent = formatShort(TODAY) + ' 周' + weekChar(TODAY);
+        const recSet = getRecDoneSet(selectedDate);
+        const recDone = state.recurringTodos.filter(r => recSet.has(r.id)).length;
+        const oneOffs = getOneOffs(selectedDate);
+        const oneDone = oneOffs.filter(t => t.done).length;
+        const total = state.recurringTodos.length + oneOffs.length;
+        const done = recDone + oneDone;
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        const logs = getLogs(selectedDate);
+
+        let status = '今日进度';
+        if (selectedDate !== TODAY) status = formatShort(selectedDate) + ' 进度';
+        else if (total > 0 && done === total) status = '全部搞定 🎉';
+        else if (done > 0) status = '推进中';
+        else status = '点「读书」开张';
+
+        document.getElementById('statusLabel').textContent = status;
+        document.getElementById('statTodoRatio').textContent = done + '/' + total;
+        document.getElementById('statTodoBar').style.width = pct + '%';
+        document.getElementById('statDoneCount').textContent = logs.length;
+        document.getElementById('statStreak').textContent = computeStreak();
+        document.getElementById('statWeekDays').textContent = computeWeekLit() + '/7';
+
+        document.getElementById('btnJumpToday').style.opacity = (selectedDate === TODAY && calAnchorDate === TODAY) ? '0.45' : '1';
+        document.getElementById('doneHeading').textContent = selectedDate === TODAY ? '今日记录' : formatShort(selectedDate) + ' 记录';
+        document.getElementById('doneBadge').textContent = logs.length;
+      }
+
+      function renderMilestones() {
+        const sorted = [...state.milestones].sort((a, b) => a.date.localeCompare(b.date));
+        document.getElementById('milestoneStrip').innerHTML = sorted.map(ms => {
+          const days = diffDays(TODAY, ms.date);
+          const txt = days > 0 ? days + '天' : days === 0 ? '今天' : '已过';
+          return '<span class="ms-pill tabular"><span>' + esc(ms.emoji || '📌') + '</span><span class="t">' + esc(ms.title) + '</span><span class="d">' + txt + '</span></span>';
+        }).join('');
+      }
+
+      function renderCalendar() {
+        document.querySelectorAll('.cal-mode-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.getAttribute('data-calmode') === calMode);
+        });
+        updateHoverInfo(selectedDate);
+        const container = document.getElementById('calendarView');
+        const rangeLabel = document.getElementById('calRangeLabel');
+
+        if (calMode === 'overview') {
+          const WEEKS = 14;
+          const endMonday = getWeekMonday(calAnchorDate);
+          const startMonday = addDays(endMonday, -(WEEKS - 1) * 7);
+          let monthHeaders = '', prevMonth = -1;
+          for (let w = 0; w < WEEKS; w++) {
+            const m = parseDateStr(addDays(startMonday, w * 7)).getMonth();
+            if (m !== prevMonth) { monthHeaders += '<span>' + (m + 1) + '月</span>'; prevMonth = m; }
+            else monthHeaders += '<span></span>';
+          }
+          let cells = '';
+          for (let w = 0; w < WEEKS; w++) {
+            for (let dayIdx = 0; dayIdx < 7; dayIdx++) {
+              const d = addDays(startMonday, w * 7 + dayIdx);
+              const meta = getFillMeta(d);
+              const cls = ['day-cell', 'sq'];
+              if (d > TODAY) cls.push('future');
+              if (d === selectedDate) cls.push('selected');
+              else if (d === TODAY) cls.push('today');
+              cells += '<button data-cdate="' + d + '" title="' + formatShort(d) + ' · ' + meta.count + ' 件" class="' + cls.join(' ') + '">' +
+                '<span class="day-fill" style="height:' + meta.pct + '%;background:' + meta.color + ';"></span>' +
+                (d === TODAY && meta.pct < 80 ? '<span class="today-dot"></span>' : '') +
+              '</button>';
+            }
+          }
+          rangeLabel.textContent = formatShort(startMonday) + ' – ' + formatShort(addDays(endMonday, 6));
+          container.innerHTML =
+            '<div class="ov-scroll"><div class="ov-inner">' +
+              '<div class="ov-weekdays"><span>一</span><span></span><span>三</span><span></span><span>五</span><span></span><span>日</span></div>' +
+              '<div class="ov-main">' +
+                '<div class="ov-months" style="grid-template-columns:repeat(' + WEEKS + ',minmax(0,1fr));">' + monthHeaders + '</div>' +
+                '<div class="ov-grid" style="grid-template-columns:repeat(' + WEEKS + ',minmax(0,1fr));">' + cells + '</div>' +
+              '</div>' +
+            '</div></div>';
+        } else if (calMode === 'month') {
+          const anchor = parseDateStr(calAnchorDate);
+          const y = anchor.getFullYear(), m = anchor.getMonth();
+          const offset = (new Date(y, m, 1).getDay() + 6) % 7;
+          const days = new Date(y, m + 1, 0).getDate();
+          let html = ['一', '二', '三', '四', '五', '六', '日'].map(w => '<div class="month-hd">' + w + '</div>').join('');
+          for (let i = 0; i < offset; i++) html += '<div></div>';
+          for (let day = 1; day <= days; day++) {
+            const d = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+            const meta = getFillMeta(d);
+            const cls = ['day-cell', 'month-cell'];
+            if (d === selectedDate) cls.push('selected');
+            else if (d === TODAY) cls.push('today');
+            html += '<button data-cdate="' + d + '" class="' + cls.join(' ') + '">' +
+              '<span class="day-fill" style="height:' + meta.pct + '%;background:' + meta.color + ';"></span>' +
+              '<span class="cell-fg tabular" style="font-size:12px;font-weight:600;color:' + (meta.textOnFull ? '#fff' : d === TODAY ? '#B8506F' : '#2D3B35') + ';">' + day + '</span>' +
+              '<span class="cell-fg tabular" style="font-size:12px;line-height:1;font-weight:500;color:' + (meta.pct >= 46 ? '#fff' : meta.count > 0 ? '#2B6E4F' : 'transparent') + ';">' + (meta.count || '0') + '</span>' +
+            '</button>';
+          }
+          rangeLabel.textContent = y + '年' + (m + 1) + '月';
+          container.innerHTML = '<div class="grid-7">' + html + '</div>';
+        } else {
+          const mon = getWeekMonday(calAnchorDate);
+          let html = '';
+          for (let i = 0; i < 7; i++) {
+            const d = addDays(mon, i);
+            const meta = getFillMeta(d);
+            const cls = ['day-cell', 'week-cell'];
+            if (d === selectedDate) cls.push('selected');
+            else if (d === TODAY) cls.push('today');
+            html += '<button data-cdate="' + d + '" class="' + cls.join(' ') + '">' +
+              '<span class="day-fill" style="height:' + meta.pct + '%;background:' + meta.color + ';"></span>' +
+              '<div class="cell-fg" style="display:flex;flex-direction:column;align-items:center;">' +
+                '<span style="font-size:12px;color:' + (meta.textOnFull ? '#fff' : '#8C9691') + ';">' + weekChar(d) + '</span>' +
+                '<span class="tabular" style="font-size:14px;font-weight:700;color:' + (meta.textOnFull ? '#fff' : d === TODAY ? '#B8506F' : '#2D3B35') + ';">' + parseDateStr(d).getDate() + '</span>' +
+              '</div>' +
+              '<span class="cell-fg tabular" style="font-size:12px;font-weight:500;color:' + (meta.pct >= 46 ? '#fff' : meta.count > 0 ? '#2B6E4F' : 'transparent') + ';">' + (meta.count ? meta.count + '件' : '0') + '</span>' +
+            '</button>';
+          }
+          rangeLabel.textContent = formatShort(mon) + ' – ' + formatShort(addDays(mon, 6));
+          container.innerHTML = '<div class="grid-7">' + html + '</div>';
+        }
+
+        container.querySelectorAll('button[data-cdate]').forEach(btn => {
+          const d = btn.getAttribute('data-cdate');
+          btn.addEventListener('mouseenter', () => updateHoverInfo(d));
+          btn.addEventListener('mouseleave', () => updateHoverInfo(selectedDate));
+          btn.addEventListener('click', () => {
+            selectedDate = d;
+            if (calMode === 'week') calAnchorDate = d;
+            renderAll();
+          });
+        });
+      }
+
+      function renderHabits() {
+        const logs = getLogs(selectedDate);
+        const cntMap = {};
+        logs.forEach(e => { if (e.source === 'habit') cntMap[e.label] = (cntMap[e.label] || 0) + 1; });
+        const box = document.getElementById('habitButtons');
+        box.innerHTML = state.habits.map((h, i) => {
+          const cnt = cntMap[h.label] || 0;
+          const cls = 'habit-btn' + (cnt > 0 ? ' done' : (i === 0 || h.label === '读书' ? ' featured' : ''));
+          return '<button data-hid="' + h.id + '" class="' + cls + '">' +
+            '<span>' + esc(h.emoji || '✨') + '</span>' +
+            '<span>' + esc(h.label) + '</span>' +
+            (cnt > 0 ? '<span class="tabular" style="font-size:12px;color:#3E8E68;">+' + cnt + '</span>' : '') +
+          '</button>';
+        }).join('');
+
+        box.querySelectorAll('button[data-hid]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const h = state.habits.find(x => x.id === btn.getAttribute('data-hid'));
+            if (!h) return;
+            btn.classList.remove('anim-press');
+            void btn.offsetWidth;
+            btn.classList.add('anim-press');
+            addLog(selectedDate, h.label, { emoji: h.emoji, source: 'habit', refId: h.id });
+
+            const recSet = getRecDoneSet(selectedDate);
+            const matchedRec = state.recurringTodos.find(r => !recSet.has(r.id) && r.title.includes(h.label));
+            const matchedOne = !matchedRec && getOneOffs(selectedDate).find(t => !t.done && t.title.includes(h.label));
+            renderAll();
+
+            if (matchedRec) {
+              showToast('已记 ' + h.label, '勾掉待办', () => { setRecDone(selectedDate, matchedRec.id, true); saveState(); renderAll(); });
+            } else if (matchedOne) {
+              showToast('已记 ' + h.label, '勾掉待办', () => { matchedOne.done = true; saveState(); renderAll(); });
+            } else {
+              showToast('已记 ' + h.label + ' ✓');
+            }
+          });
+        });
+      }
+
+      function renderTabs() {
+        document.getElementById('tabTodos').classList.toggle('active', activeTab === 'todos');
+        document.getElementById('tabMemos').classList.toggle('active', activeTab === 'memos');
+        document.getElementById('todosPanel').classList.toggle('hidden', activeTab !== 'todos');
+        document.getElementById('memosPanel').classList.toggle('hidden', activeTab !== 'memos');
+        document.getElementById('syncToggleWrap').classList.toggle('hidden', activeTab !== 'todos');
+        document.getElementById('chkAutoSync').checked = !!state.autoSync;
+      }
+
+      function renderTodos() {
+        const recSet = getRecDoneSet(selectedDate);
+        const rows = [];
+        state.recurringTodos.forEach(r => rows.push({ id: r.id, title: r.title, done: recSet.has(r.id), isRec: true, tag: '每日' }));
+        getOneOffs(selectedDate).forEach(t => {
+          rows.push({ id: t.id, title: t.title, done: !!t.done, isRec: false, tag: (selectedDate === TODAY && t.date < TODAY && !t.done) ? '顺延' : '' });
+        });
+        const list = document.getElementById('todoList');
+        if (rows.length === 0) { list.innerHTML = '<div class="empty-plain">暂时没有待办</div>'; return; }
+        list.innerHTML = rows.map(item =>
+          '<div class="row' + (item.done ? ' done-row' : '') + '">' +
+            '<button data-tid="' + item.id + '" data-rec="' + (item.isRec ? '1' : '0') + '" class="chk-box' + (item.done ? ' checked' : '') + '">' + (item.done ? '✓' : '') + '</button>' +
+            '<span class="row-text' + (item.done ? ' strike' : '') + '">' + esc(item.title) + '</span>' +
+            (item.tag ? '<span class="' + (item.tag === '每日' ? 'badge-pink' : 'badge-green') + '">' + item.tag + '</span>' : '') +
+            '<button data-del="' + item.id + '" data-rec="' + (item.isRec ? '1' : '0') + '" class="del-x">×</button>' +
+          '</div>'
+        ).join('');
+
+        list.querySelectorAll('button[data-tid]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-tid');
+            const isRec = btn.getAttribute('data-rec') === '1';
+            if (isRec) {
+              const r = state.recurringTodos.find(x => x.id === id);
+              if (!r) return;
+              const next = !getRecDoneSet(selectedDate).has(id);
+              setRecDone(selectedDate, id, next);
+              if (next && state.autoSync) addLog(selectedDate, r.title, { emoji: '✅', source: 'todo', refId: id });
+              else if (!next) removeSyncedLog(selectedDate, id);
+              saveState(); renderAll();
+              if (next) showToast('完成 ' + r.title);
+            } else {
+              const t = state.oneOffTodos.find(x => x.id === id);
+              if (!t) return;
+              t.done = !t.done;
+              if (t.done && state.autoSync) addLog(selectedDate, t.title, { emoji: '✅', source: 'todo', refId: id });
+              else if (!t.done) removeSyncedLog(selectedDate, id);
+              saveState(); renderAll();
+              if (t.done) showToast('完成 ' + t.title);
+            }
+          });
+        });
+
+        list.querySelectorAll('button[data-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del');
+            if (btn.getAttribute('data-rec') === '1') state.recurringTodos = state.recurringTodos.filter(x => x.id !== id);
+            else state.oneOffTodos = state.oneOffTodos.filter(x => x.id !== id);
+            saveState(); renderAll();
+          });
+        });
+      }
+
+      function renderMemos() {
+        const list = document.getElementById('memoList');
+        if (state.memos.length === 0) { list.innerHTML = '<div class="empty-plain">暂无备忘</div>'; return; }
+        list.innerHTML = state.memos.map(m =>
+          '<div class="row' + (m.done ? ' done-row' : '') + '">' +
+            '<button data-mt="' + m.id + '" class="chk-box sq' + (m.done ? ' checked' : '') + '">' + (m.done ? '✓' : '') + '</button>' +
+            '<span class="row-text' + (m.done ? ' strike' : '') + '">' + esc(m.text) + '</span>' +
+            '<button data-md="' + m.id + '" class="del-x">×</button>' +
+          '</div>'
+        ).join('');
+        list.querySelectorAll('button[data-mt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const m = state.memos.find(x => x.id === btn.getAttribute('data-mt'));
+            if (m) { m.done = !m.done; saveState(); renderMemos(); }
+          });
+        });
+        list.querySelectorAll('button[data-md]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.memos = state.memos.filter(x => x.id !== btn.getAttribute('data-md'));
+            saveState(); renderMemos();
+          });
+        });
+      }
+
+      function renderDoneLog() {
+        const list = document.getElementById('doneList');
+        const logs = getLogs(selectedDate);
+        if (logs.length === 0) { list.innerHTML = '<div class="empty">点一下「读书」开始记录</div>'; return; }
+        list.innerHTML = logs.map(e =>
+          '<div class="row log-row anim-pop">' +
+            '<span class="tabular" style="font-size:12px;color:#799186;flex-shrink:0;">' + esc(e.time || '') + '</span>' +
+            '<span style="flex-shrink:0;">' + esc(e.emoji || '•') + '</span>' +
+            '<span class="row-text">' + esc(e.label) + '</span>' +
+            '<button data-ld="' + e.id + '" class="del-x">×</button>' +
+          '</div>'
+        ).join('');
+        list.querySelectorAll('button[data-ld]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.logsByDate[selectedDate] = getLogs(selectedDate).filter(e => e.id !== btn.getAttribute('data-ld'));
+            saveState(); renderAll();
+          });
+        });
+      }
+
+      function renderMoodAndNote() {
+        const cur = state.moodByDate[selectedDate] || '';
+        const picker = document.getElementById('moodPicker');
+        picker.innerHTML = MOODS.map(m =>
+          '<button data-mood="' + m.id + '" class="mood-btn' + (cur === m.id ? ' active' : '') + '">' + m.emoji + '</button>'
+        ).join('');
+        picker.querySelectorAll('button[data-mood]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-mood');
+            state.moodByDate[selectedDate] = cur === id ? '' : id;
+            saveState(); renderMoodAndNote(); renderCalendar();
+          });
+        });
+        const ta = document.getElementById('diaryNote');
+        const val = state.notesByDate[selectedDate] || '';
+        if (ta.value !== val) ta.value = val;
+        document.getElementById('noteSavedHint').textContent = '';
+      }
+
+      function renderAll() {
+        renderSyncChip();
+        renderSummary();
+        renderMilestones();
+        renderCalendar();
+        renderHabits();
+        renderTabs();
+        renderTodos();
+        renderMemos();
+        renderDoneLog();
+        renderMoodAndNote();
+      }
+
+      // ---- Events ----
+      document.getElementById('btnSync').addEventListener('click', openAuthModal);
+      document.getElementById('btnJumpToday').addEventListener('click', () => {
+        selectedDate = TODAY; calAnchorDate = TODAY; renderAll();
+      });
+      document.querySelectorAll('.cal-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          calMode = btn.getAttribute('data-calmode');
+          calAnchorDate = selectedDate;
+          renderCalendar();
+        });
+      });
+      document.getElementById('calPrevBtn').addEventListener('click', () => {
+        if (calMode === 'overview') calAnchorDate = addDays(calAnchorDate, -28);
+        else if (calMode === 'month') { const d = parseDateStr(calAnchorDate); calAnchorDate = toDateStr(new Date(d.getFullYear(), d.getMonth() - 1, 1)); }
+        else calAnchorDate = addDays(calAnchorDate, -7);
+        renderCalendar();
+      });
+      document.getElementById('calNextBtn').addEventListener('click', () => {
+        if (calMode === 'overview') calAnchorDate = addDays(calAnchorDate, 28);
+        else if (calMode === 'month') { const d = parseDateStr(calAnchorDate); calAnchorDate = toDateStr(new Date(d.getFullYear(), d.getMonth() + 1, 1)); }
+        else calAnchorDate = addDays(calAnchorDate, 7);
+        renderCalendar();
+      });
+      document.getElementById('tabTodos').addEventListener('click', () => { activeTab = 'todos'; renderTabs(); });
+      document.getElementById('tabMemos').addEventListener('click', () => { activeTab = 'memos'; renderTabs(); });
+      document.getElementById('chkAutoSync').addEventListener('change', (e) => { state.autoSync = e.target.checked; saveState(); });
+
+      document.getElementById('todoForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('todoInput');
+        const title = inp.value.trim();
+        if (!title) return;
+        if (document.getElementById('todoRecurring').checked) state.recurringTodos.push({ id: uid('r'), title, createdDate: selectedDate });
+        else state.oneOffTodos.unshift({ id: uid('t'), title, date: selectedDate, done: false });
+        inp.value = '';
+        saveState(); renderAll();
+      });
+      document.getElementById('memoForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('memoInput');
+        const text = inp.value.trim();
+        if (!text) return;
+        state.memos.unshift({ id: uid('m'), text, done: false });
+        inp.value = '';
+        saveState(); renderMemos();
+      });
+      document.getElementById('logForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('logInput');
+        const label = inp.value.trim();
+        if (!label) return;
+        addLog(selectedDate, label, { emoji: '🌿', source: 'manual' });
+        inp.value = '';
+        renderAll();
+      });
+      document.getElementById('diaryNote').addEventListener('input', (e) => {
+        const val = e.target.value;
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(() => {
+          state.notesByDate[selectedDate] = val;
+          saveState();
+          document.getElementById('noteSavedHint').textContent = '已存';
+          renderCalendar(); renderSummary();
+        }, 300);
+      });
+
+      // Habits Modal
+      document.getElementById('btnManageHabits').addEventListener('click', () => {
+        openModal('快捷按钮', (body) => {
+          function draw() {
+            body.innerHTML =
+              '<div class="list" style="margin-bottom:10px;">' +
+                state.habits.map(h =>
+                  '<div class="row" style="justify-content:space-between;"><span>' + esc(h.emoji || '✨') + ' ' + esc(h.label) + '</span>' +
+                  '<button data-hd="' + h.id + '" class="del-x">×</button></div>'
+                ).join('') +
+              '</div>' +
+              '<form id="hf" class="form-row" style="margin-bottom:0;border-top:1px solid #F5E1E7;padding-top:10px;">' +
+                '<input id="he" class="input" type="text" value="🌿" maxlength="4" style="flex:0 0 46px;text-align:center;" />' +
+                '<input id="hl" class="input" type="text" placeholder="名称…" />' +
+                '<button type="submit" class="btn-green">加</button>' +
+              '</form>';
+            body.querySelectorAll('button[data-hd]').forEach(b => {
+              b.addEventListener('click', () => {
+                state.habits = state.habits.filter(x => x.id !== b.getAttribute('data-hd'));
+                saveState(); renderHabits(); draw();
+              });
+            });
+            body.querySelector('#hf').addEventListener('submit', (e) => {
+              e.preventDefault();
+              const label = body.querySelector('#hl').value.trim();
+              if (!label) return;
+              state.habits.push({ id: uid('h'), label, emoji: body.querySelector('#he').value.trim() || '✨' });
+              saveState(); renderHabits(); draw();
+            });
+          }
+          draw();
+        });
+      });
+
+      // Milestones Modal
+      document.getElementById('btnManageMilestones').addEventListener('click', () => {
+        openModal('节点倒计时', (body) => {
+          function draw() {
+            body.innerHTML =
+              '<div class="list" style="margin-bottom:10px;">' +
+                state.milestones.map(m =>
+                  '<div class="row" style="justify-content:space-between;"><span>' + esc(m.emoji || '📌') + ' ' + esc(m.title) +
+                  ' <span class="tabular" style="font-size:12px;color:#8C9691;margin-left:4px;">' + esc(m.date) + '</span></span>' +
+                  '<button data-mdel="' + m.id + '" class="del-x">×</button></div>'
+                ).join('') +
+              '</div>' +
+              '<form id="msf" style="display:flex;flex-direction:column;gap:6px;border-top:1px solid #F5E1E7;padding-top:10px;">' +
+                '<div class="form-row" style="margin-bottom:0;">' +
+                  '<input id="me" class="input" type="text" value="📌" maxlength="4" style="flex:0 0 46px;text-align:center;" />' +
+                  '<input id="mt" class="input" type="text" placeholder="名称…" />' +
+                '</div>' +
+                '<div class="form-row" style="margin-bottom:0;">' +
+                  '<input id="mda" class="input" type="date" value="' + TODAY + '" />' +
+                  '<button type="submit" class="btn-pink">加</button>' +
+                '</div>' +
+              '</form>';
+            body.querySelectorAll('button[data-mdel]').forEach(b => {
+              b.addEventListener('click', () => {
+                state.milestones = state.milestones.filter(x => x.id !== b.getAttribute('data-mdel'));
+                saveState(); renderMilestones(); draw();
+              });
+            });
+            body.querySelector('#msf').addEventListener('submit', (e) => {
+              e.preventDefault();
+              const title = body.querySelector('#mt').value.trim();
+              const date = body.querySelector('#mda').value;
+              if (!title || !date) return;
+              state.milestones.push({ id: uid('ms'), title, date, emoji: body.querySelector('#me').value.trim() || '📌' });
+              saveState(); renderMilestones(); draw();
+            });
+          }
+          draw();
+        });
+      });
+
+      // Settings Modal
+      document.getElementById('btnOpenSettings').addEventListener('click', () => {
+        openModal('备份与设置', (body) => {
+          body.innerHTML =
+            '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">' +
+              '<button id="bExp" class="btn-green" style="border-radius:999px;">导出备份</button>' +
+              '<label class="btn-soft" style="display:inline-block;">导入备份<input id="bImp" type="file" accept=".json,application/json" class="hidden" /></label>' +
+            '</div>' +
+            '<div style="border-top:1px solid #F5E1E7;padding-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">' +
+              '<button id="bCloud" class="btn-soft">云端账号</button>' +
+              '<button id="bReset" class="pill-btn" style="color:#B8506F;border-color:#E587A3;">恢复默认</button>' +
+            '</div>' +
+            '<div style="font-size:12px;color:var(--soft-ink);margin-top:12px;">手机端可点浏览器菜单「添加到主屏幕」，像 App 一样打开。</div>';
+
+          body.querySelector('#bExp').addEventListener('click', () => {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'HAOonline-' + TODAY + '.json'; a.click();
+            URL.revokeObjectURL(url);
+            showToast('已导出');
+          });
+          body.querySelector('#bImp').addEventListener('change', (e) => {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = () => {
+              try {
+                state = Object.assign(createDefaultState(), JSON.parse(String(r.result)));
+                saveState(); closeModal(); renderAll(); showToast('已恢复');
+              } catch (err) { showToast('格式不对'); }
+            };
+            r.readAsText(f);
+          });
+          body.querySelector('#bCloud').addEventListener('click', openAuthModal);
+          body.querySelector('#bReset').addEventListener('click', () => {
+            state = createDefaultState(); saveState(); closeModal(); renderAll(); showToast('已重置');
+          });
+        });
+      });
+
+      // Auto pull when switching back to app/tab
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && session) pullCloud(false);
+      });
+      window.addEventListener('online', () => {
+        if (session) pushTimer ? null : (syncMeta.dirty ? pushCloud() : pullCloud(false));
+      });
+
+      // Register Service Worker for PWA install
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      renderAll();
+      if (session) pullCloud(false);
+    })();
+  </script>
+</body>
+</html>
