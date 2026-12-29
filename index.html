@@ -1016,6 +1016,16 @@
         }
       }
 
+      function friendlyAuthError(raw) {
+        const s = String(raw || '').toLowerCase();
+        if (s.includes('email not confirmed')) return '邮箱还没确认：请去收件箱（或垃圾箱）点确认链接，或在 Supabase 后台关掉 Confirm email。';
+        if (s.includes('invalid login credentials')) return '邮箱或密码不对（如果刚才重复点过注册，密码以第一次注册时为准）。';
+        if (s.includes('user already registered') || s.includes('already been registered')) return '这个邮箱已经注册过了，请直接切回「登录」。';
+        if (s.includes('rate limit') || s.includes('only request this after')) return '操作太频繁啦，稍等一两分钟再试。';
+        if (s.includes('password should be at least')) return '密码至少需要 6 位。';
+        return raw || '操作失败，请稍后再试';
+      }
+
       async function authSignUp(email, password) {
         const res = await fetch(SUPABASE_URL + '/auth/v1/signup', {
           method: 'POST',
@@ -1023,7 +1033,7 @@
           body: JSON.stringify({ email, password })
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.msg || data.error_description || data.message || '注册失败');
+        if (!res.ok) throw new Error(friendlyAuthError(data.msg || data.error_description || data.message || '注册失败'));
         return data;
       }
 
@@ -1034,7 +1044,7 @@
           body: JSON.stringify({ email, password })
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.msg || data.error_description || data.message || '邮箱或密码不对');
+        if (!res.ok) throw new Error(friendlyAuthError(data.msg || data.error_description || data.message || '邮箱或密码不对'));
         saveSession(data);
         return data;
       }
